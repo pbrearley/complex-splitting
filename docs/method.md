@@ -22,7 +22,7 @@ $$
 
 The offset $q$ is the difference between the cumulative $B$ time and the cumulative $A$ time. Symmetry and consistency give $q(1-t)=-q(t)$. The search uses the scaled midpoint values $z_j=m q((j+1/2)/m)$. Within interval $j$, with $t=(j+u)/m$, the scaled offset is $m q(t)=z_j+1/2-u$.
 
-Writing $X=A+B$ and $Y=B$, factor out the cumulative $Y$ motion and center the constant $X$ evolution at $t=1/2$. This gives the centered product $e^{-hX/2}S(h)e^{-hX/2}$, with the identity as its target. The remaining evolution has letters proportional to $\operatorname{ad}_X^r\operatorname{ad}_Y^k X$ of weight $k+r+1$, with $k\ge 1$. These letters freely generate the commutator ideal in the Lie algebra on $X$ and $Y$, by eliminating $Y$ and then $X$.
+Writing $X=A+B$ and $Y=B$, factor out the cumulative $Y$ motion and center the constant $X$ evolution at $t=1/2$. This gives the centered product $e^{-hX/2}S(h)e^{-hX/2}$, with the identity as its target. The remaining evolution has letters proportional to $\mathrm{ad}_X^r\mathrm{ad}_Y^k X$ of weight $k+r+1$, with $k\ge 1$. These letters freely generate the commutator ideal in the Lie algebra on $X$ and $Y$, by eliminating $Y$ and then $X$.
 
 The letter integrands are proportional to $(t-1/2)^r q(t)^k$. The solver uses the shifted Legendre polynomial $P_r(2t-1)$ in place of $(t-1/2)^r$. This is a triangular change involving lower weights, whose conditions already vanish when solving for the next weight.
 
@@ -52,7 +52,7 @@ $$
 \mathcal{E}_{p+1}=\sum_{w\in\lbrace A,B\rbrace^{p+1}}\left\lvert [w]S-\frac{1}{(p+1)!}\right\rvert.
 $$
 
-The leading term of the local error is $h^{p+1}$ times the sum of the words weighted by their errors. Its norm is therefore at most $\mathcal{E}_{p+1}h^{p+1}\max(\lVert A\rVert,\lVert B\rVert)^{p+1}$. The diagnostics store the scalar sum $\mathcal{E}_{p+1}$ as `leading_word_l1` and the Euclidean norm of the same errors as `leading_word_l2`.
+The leading term of the local error is $h^{p+1}$ times the sum of the words weighted by their errors. Its norm is therefore at most $\mathcal{E}_{p+1}h^{p+1}\max(\lVert A\rVert,\lVert B\rVert)^{p+1}$. The diagnostics store the L1 and L2 norms of the leading word errors as `leading_word_l1` and `leading_word_l2`, respectively.
 
 When all conditions through degree $p$ hold exactly, the error at degree $p+1$ is a homogeneous Lie polynomial with unique coefficients $e_\ell$ in the Lyndon basis. Here $\ell$ runs over the Lyndon words of degree $p+1$ with $A<B$, and the basis element $P_\ell$ is the standard bracketing of $\ell$. A word $\ell=uv$, with $v$ its longest proper Lyndon suffix, has $P_\ell=[P_u,P_v]$. For example, $P_{AAB}=[A,[A,B]]$ and $P_{ABB}=[[A,B],B]$. The diagnostics store $\sum_\ell\lvert e_\ell\rvert$ as `leading_lyndon_l1` and $\bigl(\sum_\ell\lvert e_\ell\rvert^2\bigr)^{1/2}$ as `leading_lyndon_l2`.
 

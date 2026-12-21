@@ -53,7 +53,7 @@ The field `leading_word_l1` is the leading-error indicator $\mathcal{E}_{p+1}$ o
 | `search` | `--order` and `--m` | `--attempts`, `--max-nfev`, `--seed`, `--initial`, `--min-real`, `--tolerance`, `--workers`, `--output` |
 | `optimize` | JSON path | `--objective`, `--min-real`, `--digits`, `--max-iterations`, `--output` |
 
-Use `complex-splitting COMMAND --help` for options and defaults. Verification prints the maximum absolute word error for each degree. A pass requires that the maximum through the specified order be within tolerance and every $\operatorname{Re} b_j$ be positive. `--leading` also reports the maximum, L1, and L2 word errors one degree higher.
+Use `complex-splitting COMMAND --help` for options and defaults. Verification prints the maximum absolute word error for each degree. A pass requires that the maximum through the specified order be within tolerance and every $\mathrm{Re}(b_j)$ be positive. `--leading` also reports the maximum, L1, and L2 word errors one degree higher.
 
 The verifier checks degree-one consistency and positivity exactly from the stored strings. It uses interval bounds for higher degrees and retries at higher precision if a bound overlaps the tolerance. If the result remains inconclusive, the check fails. Use `--dps` to set the minimum working precision. The [verification example](../examples/06_verify_coefficients.py) checks all seven example files.
 
@@ -75,7 +75,7 @@ The search draws Gaussian real offsets and logistic imaginary offsets, then solv
 
 Before solving, the search reports the number of free complex coefficients and complex order conditions. For this family, the $A$ coefficients are fixed, and symmetry and consistency leave $\lfloor m/2\rfloor$ free complex $B$ coefficients. A search with fewer free coefficients than conditions is rejected and reports the minimum $m$ required by this check. Order 6 with $m=16$ passes because it has eight free complex coefficients and eight complex conditions.
 
-`--initial` uses a saved formula with the same order and $m$ as a starting point. `--min-real` imposes a strict lower bound for every $\operatorname{Re} b_j$. The bound must be nonnegative and less than $1/(m+1)$. The command saves better candidates as the search progresses and adds diagnostics on completion. A search started without `--initial` records its random seed.
+`--initial` uses a saved formula with the same order and $m$ as a starting point. `--min-real` imposes a strict lower bound for every $\mathrm{Re}(b_j)$. The bound must be nonnegative and less than $1/(m+1)$. The command saves better candidates as the search progresses and adds diagnostics on completion. A search started without `--initial` records its random seed.
 
 For tolerances tighter than `1e-12`, the search attempts high-precision refinement when a candidate's full-word residual is at most `1e-12`. Use `refine` when you already have coefficients that you want to compute to higher precision.
 
