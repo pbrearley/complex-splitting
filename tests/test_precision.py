@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from mpmath import mp
 
-from quantum_splitting import Formula, load_formula, refine, verify
+from complex_splitting import Formula, load_formula, refine, verify
 
 
 def test_strang_leading_word_error_matches_analytic_value():

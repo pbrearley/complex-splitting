@@ -24,7 +24,7 @@ At order 10, the search can be particularly sensitive to numerical round-off. Sm
 The archived coefficients can still be verified directly:
 
 ```bash
-quantum-splitting verify coefficients/order10_m164.json \
+complex-splitting verify coefficients/order10_m164.json \
   --dps 90 --tolerance 1e-63 --leading
 ```
 
@@ -33,21 +33,21 @@ quantum-splitting verify coefficients/order10_m164.json \
 Run the order-8 search with seed `91291490`, from `coefficients/order8_m52_minl1.json`, to reproduce the low-norm selection.
 
 ```bash
-quantum-splitting search --order 8 --m 52 --seed 91291490 --min-real 1e-10 --tolerance 1e-63 \
+complex-splitting search --order 8 --m 52 --seed 91291490 --min-real 1e-10 --tolerance 1e-63 \
   -o examples/order8_m52_minl1.json
 ```
 
 Check the order conditions of one file and report its leading error.
 
 ```bash
-quantum-splitting verify coefficients/order10_m164.json --dps 84 --tolerance 1e-63 --leading
+complex-splitting verify coefficients/order10_m164.json --dps 84 --tolerance 1e-63 --leading
 ```
 
 Use `--digits` to increase or reduce the coefficient precision.
 
 ```bash
-quantum-splitting refine coefficients/order10_m164.json --digits 100 -o examples/order10_m164_100digits.json
-quantum-splitting refine coefficients/order10_m164.json --digits 30 -o examples/order10_m164_30digits.json
+complex-splitting refine coefficients/order10_m164.json --digits 100 -o examples/order10_m164_100digits.json
+complex-splitting refine coefficients/order10_m164.json --digits 30 -o examples/order10_m164_30digits.json
 ```
 
-Use `python -m quantum_splitting` in place of `quantum-splitting` to run the same commands.
+Use `python -m complex_splitting` in place of `complex-splitting` to run the same commands.

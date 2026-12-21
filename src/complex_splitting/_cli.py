@@ -23,8 +23,8 @@ def _add_output(parser: argparse.ArgumentParser) -> None:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="quantum-splitting",
-        description="Search, optimise, and verify splitting coefficients for dissipative dynamics.",
+        prog="complex-splitting",
+        description="Search, optimise, and verify splitting coefficients for non-unitary dynamics.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -54,7 +54,7 @@ def _parser() -> argparse.ArgumentParser:
         "--tolerance", default="1e-12", help="maximum full-word residual (1e-12)"
     )
     verify_parser.add_argument(
-        "--leading", action="store_true", help="also report the residual at order + 1"
+        "--leading", action="store_true", help="also report the word errors at order + 1"
     )
 
     refine_parser = commands.add_parser("refine", help="change the stored coefficient precision")
@@ -135,7 +135,8 @@ def _verify(args: argparse.Namespace, formula: Formula) -> int:
     for degree, residual in enumerate(result.residuals_by_degree, start=1):
         label = " (leading error diagnostic)" if degree > result.order else ""
         print(f"Degree {degree} residual = {nstr(residual, 10)}{label}")
-    if result.leading_l2 is not None:
+    if result.leading_l1 is not None:
+        print(f"Degree {result.order + 1} word L1 error = {nstr(result.leading_l1, 10)}")
         print(f"Degree {result.order + 1} word L2 error = {nstr(result.leading_l2, 10)}")
     status = "PASS" if result.passed else "FAIL"
     print(

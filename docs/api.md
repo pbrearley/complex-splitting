@@ -1,13 +1,13 @@
 # Python API
 
-Import the public names from `quantum_splitting`.
+Import the public names from `complex_splitting`.
 
 ## Coefficients
 
 - `Formula(order, m, b_half)` is an immutable coefficient record with `m` equal $A$ factors and `m + 1` $B$ factors. `a` contains exact rational strings and `b` contains the full mirrored real/imaginary sequence. Use `b_values(ctx)` and `b_half_values(ctx)` with an `mpmath` context to obtain complex values at your chosen precision.
 - `formula.free_complex_coefficients` counts the free complex $B$ coefficients after symmetry and consistency. `formula.complex_order_conditions` counts the complex Lyndon conditions above degree one. These read-only properties correspond to the JSON fields of the same names.
 - `load_formula(path)` loads a coefficient file. `save_formula(formula, path, dps=80)` writes the coefficients and their computed diagnostics atomically, then returns the diagnostics. Pass `seed` to record the integer random seed in the JSON. Pass `include_diagnostics=False` to save a lightweight checkpoint. See the [coefficient schema](getting-started.md#coefficient-files).
-- `formula_diagnostics(formula, dps=80)` evaluates the coefficient norms and word errors without writing a file.
+- `formula_diagnostics(formula, dps=80)` evaluates the coefficient norms and word errors without writing a file. Its fields match the saved [diagnostics](getting-started.md#coefficient-files).
 
 ## Search
 
@@ -29,7 +29,7 @@ result = search(
 )
 ```
 
-`search` solves the centered order conditions in double precision and checks candidates against the original full-word errors. `SearchResult.formula` holds the best candidate. `residual` is the maximum word error through the target order. When `verified` is false, the candidate clearly failed and `residual` is a double-precision estimate of that maximum, and `residual_label` names which. `attempts` counts starts considered, and `converged` records whether the requested tolerance was reached. If supplied, `on_improvement` receives the current `SearchResult` when the search improves the best candidate. If supplied, `on_progress(done, best)` is called after each unsuccessful start with the number of starts completed and the best `SearchResult` so far. Unless `verbose=False`, `search` also writes a header and a status line (starts done, best error, elapsed time) to stderr at most every `progress_interval` seconds. `print_diagnostics(formula)` prints the coefficient norms, word errors, and the smallest `|Re b|` and `|Im b|`. See [search options](getting-started.md#searching).
+`search` solves the centered order conditions in double precision and checks candidates against the original full-word errors. `SearchResult.formula` holds the best candidate. `residual` is the maximum word error through the target order. When `verified` is false, the candidate clearly failed and `residual` is a double-precision estimate of that maximum, and `residual_label` names which. `attempts` counts starts considered, and `converged` records whether the requested tolerance was reached. If supplied, `on_improvement` receives the current `SearchResult` when the search improves the best candidate. If supplied, `on_progress(done, best)` is called after each unsuccessful start with the number of starts completed and the best `SearchResult` so far. Unless `verbose=False`, `search` also writes a header and a status line (starts done, best error, elapsed time) to stderr at most every `progress_interval` seconds. `print_diagnostics(formula)` prints the coefficient norms and word errors. See [search options](getting-started.md#searching).
 
 ## Verification and refinement
 
@@ -39,14 +39,14 @@ more_digits = refine(formula, digits=100, max_iterations=12)
 fewer_digits = refine(formula, digits=20)
 ```
 
-`VerificationResult` exposes `order`, `dps`, `tolerance`, `max_residual`, `min_real_b`, and `passed`. The reported `dps` is the working precision used, which can be higher than requested. The tuple `residuals_by_degree` starts at degree one. If `include_leading=True`, its final entry is the maximum absolute degree-`order + 1` word error and `leading_l2` is the Euclidean norm of those word errors. Otherwise `leading_l2` is `None`.
+`VerificationResult` exposes `order`, `dps`, `tolerance`, `max_residual`, `min_real_b`, and `passed`. The reported `dps` is the working precision used, which can be higher than requested. The tuple `residuals_by_degree` starts at degree one. If `include_leading=True`, its final entry is the maximum absolute degree-`order + 1` word error, and `leading_l1` and `leading_l2` are the L1 and L2 norms of those word errors. Otherwise both are `None`.
 
 `refine` returns a `Formula`. A request below the maximum stored decimal precision discards excess significant figures towards zero. Increased precision uses local refinement, which raises `RefinementError` if it cannot find a feasible solution meeting the requested accuracy. Exact rational input is retained when it already meets the target.
 
 ## Solution manifold optimisation
 
 ```python
-from quantum_splitting import optimize, search, verify
+from complex_splitting import optimize, search, verify
 
 start = search(order=4, m=12, seed=20)
 if not start.converged:

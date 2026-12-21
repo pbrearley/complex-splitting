@@ -182,8 +182,8 @@ def _objective_evaluator(objective: Objective, coordinates: _Coordinates):
 
 def _stored_value(formula: Formula, objective: Objective, report: VerificationResult):
     if objective == "error":
-        assert report.leading_l2 is not None
-        return report.leading_l2
+        assert report.leading_l1 is not None
+        return report.leading_l1
     ctx = _context(report.dps)
     magnitudes = [abs(value) for value in formula.b_values(ctx)]
     if objective == "l1":
@@ -212,7 +212,7 @@ def optimize(
     a pass finds no further verified improvement. Supply max_iterations to
     run a single local solve with that budget.
 
-    The ``error`` objective is the Euclidean norm of all degree
+    The ``error`` objective is the sum of the absolute values of all degree
     formula.order + 1 word coefficient errors. The l1 and l2 objectives use
     the full sequence of B coefficients.
     """
@@ -316,7 +316,7 @@ def _optimize_pass(
     evaluate = _objective_evaluator(objective, coordinates)
     objective_scale, _ = evaluate(start)
     degree = formula.order + 1
-    numerical_floor = (np.finfo(float).eps * (2**degree) / factorial(degree)) ** 2
+    numerical_floor = np.finfo(float).eps * (2**degree) / factorial(degree)
     if leading and objective_scale <= numerical_floor:
         return outcome(baseline, 0, True, "Leading error is at the optimisation precision floor")
 
@@ -368,8 +368,9 @@ def _optimize_pass(
     for merit, point in sorted(candidates, key=lambda item: item[0]):
         # Only restore intermediates whose provisional merit could still
         # improve on the verified incumbent.
+        # The l2 objective is evaluated as a squared norm during the solve.
         best_value = float(best[1])
-        best_merit = best_value if objective == "l1" else best_value**2
+        best_merit = best_value**2 if objective == "l2" else best_value
         if merit >= best_merit / objective_scale * (1.0 - meaningful):
             break
         if np.array_equal(point, solution.x):

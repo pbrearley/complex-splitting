@@ -4,7 +4,7 @@ from pathlib import Path
 
 from mpmath import nstr
 
-from quantum_splitting import RefinementError, load_formula, refine, save_formula, verify
+from complex_splitting import RefinementError, load_formula, refine, save_formula, verify
 
 EXAMPLES = Path(__file__).resolve().parent
 SOURCE = EXAMPLES.parent / "coefficients" / "order6_m16.json"

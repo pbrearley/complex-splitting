@@ -3,9 +3,9 @@ requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "quantum-splitting"
+name = "complex-splitting"
 version = "0.1.0"
-description = "Coefficient search, optimisation, and verification for dissipative splitting"
+description = "Coefficient search, optimisation, and verification for non-unitary splitting"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -32,7 +32,7 @@ Paper = "https://arxiv.org/abs/2511.19659"
 dev = ["pytest>=8", "ruff>=0.11"]
 
 [project.scripts]
-quantum-splitting = "quantum_splitting._cli:main"
+complex-splitting = "complex_splitting._cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -18,37 +18,51 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class FormulaDiagnostics:
-    """Full-sequence norms and word errors measured at ``dps`` working digits."""
+    """Full-sequence norms and word errors measured at ``dps`` working digits.
+
+    ``b_l1`` and ``b_l2`` are norms of the B coefficients, and
+    ``imag_b_l1`` is the L1 norm of their imaginary parts.
+    ``residual_linf`` is the largest word error over degrees 1 through
+    ``order``, the residual of the order conditions. The ``leading_`` fields
+    are norms of the leading error, at degree ``order + 1``.
+    ``leading_word_l1`` and ``leading_word_l2`` are norms of its coefficients
+    in the word basis, and ``leading_lyndon_l1`` and ``leading_lyndon_l2``
+    are norms of its coefficients in the Lyndon basis of commutators.
+    ``leading_word_l1`` is the leading-error indicator of the paper.
+    """
 
     dps: int
     b_l1: mp.mpf
     b_l2: mp.mpf
-    max_word_error: mp.mpf
-    leading_error_l2: mp.mpf
-    leading_error_max: mp.mpf
-    min_abs_real_b: mp.mpf
-    min_abs_imag_b: mp.mpf
+    imag_b_l1: mp.mpf
+    residual_linf: mp.mpf
+    leading_word_l1: mp.mpf
+    leading_word_l2: mp.mpf
+    leading_lyndon_l1: mp.mpf
+    leading_lyndon_l2: mp.mpf
 
 
 def formula_diagnostics(formula: Formula, *, dps: int = 80) -> FormulaDiagnostics:
     """Evaluate the stored coefficients and all words through degree ``order + 1``.
 
-    The leading errors are the Euclidean norm and largest magnitude of the
-    word errors in degree ``order + 1``. The maximum word error covers degrees
-    through the target order.
+    The leading errors are the sum of the absolute values (l1) and the
+    Euclidean norm (l2) of the degree ``order + 1`` error coefficients, in the
+    word basis and in the Lyndon basis. The maximum word error covers degrees
+    1 through the target order.
     """
-    ctx, errors, leading_l2 = _word_diagnostics(formula, dps)
-    assert leading_l2 is not None
+    ctx, errors, leading = _word_diagnostics(formula, dps)
+    assert leading is not None
     b = formula.b_values(ctx)
     return FormulaDiagnostics(
         dps=ctx.dps,
         b_l1=ctx.fsum(abs(value) for value in b),
         b_l2=ctx.sqrt(ctx.fsum(abs(value) ** 2 for value in b)),
-        max_word_error=max(errors[: formula.order]),
-        leading_error_l2=leading_l2,
-        leading_error_max=errors[-1],
-        min_abs_real_b=min(abs(value.real) for value in b),
-        min_abs_imag_b=min(abs(value.imag) for value in b),
+        imag_b_l1=ctx.fsum(abs(value.imag) for value in b),
+        residual_linf=max(errors[: formula.order]),
+        leading_word_l1=leading.word_l1,
+        leading_word_l2=leading.word_l2,
+        leading_lyndon_l1=leading.lyndon_l1,
+        leading_lyndon_l2=leading.lyndon_l2,
     )
 
 
@@ -110,13 +124,14 @@ class ProgressReporter:
 
 
 def print_diagnostics(formula: Formula, dps: int = 80) -> None:
-    """Print coefficient norms, word errors and smallest component magnitudes."""
+    """Print the coefficient norms and the word errors."""
     result = formula_diagnostics(formula, dps=dps)
     print("Diagnostics")
     print(f"  1-norm of b = {nstr(result.b_l1, 10)}")
     print(f"  2-norm of b = {nstr(result.b_l2, 10)}")
-    print(f"  Maximum word error through order {formula.order} = {nstr(result.max_word_error, 10)}")
-    print(f"  Leading word L2 error = {nstr(result.leading_error_l2, 10)}")
-    print(f"  Leading word maximum error = {nstr(result.leading_error_max, 10)}")
-    print(f"  min |Re(b)| = {nstr(result.min_abs_real_b, 10)}")
-    print(f"  min |Im(b)| = {nstr(result.min_abs_imag_b, 10)}")
+    print(f"  1-norm of Im(b) = {nstr(result.imag_b_l1, 10)}")
+    print(f"  Maximum word error through order {formula.order} = {nstr(result.residual_linf, 10)}")
+    print(f"  Leading word L1 error = {nstr(result.leading_word_l1, 10)}")
+    print(f"  Leading word L2 error = {nstr(result.leading_word_l2, 10)}")
+    print(f"  Leading Lyndon basis L1 error = {nstr(result.leading_lyndon_l1, 10)}")
+    print(f"  Leading Lyndon basis L2 error = {nstr(result.leading_lyndon_l2, 10)}")

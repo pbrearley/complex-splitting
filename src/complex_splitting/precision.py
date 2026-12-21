@@ -4,12 +4,20 @@ from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 from math import factorial
+from typing import NamedTuple
 
 from mpmath import mp
 from mpmath.ctx_iv import MPIntervalContext
 from mpmath.libmp import to_rational
 
-from ._words import append_terms, derivative_splits, lyndon_words, word_index
+from ._words import (
+    append_terms,
+    derivative_splits,
+    leading_lyndon_basis,
+    leading_lyndon_words,
+    lyndon_words,
+    word_index,
+)
 from .model import Formula, _mirror
 
 
@@ -20,8 +28,8 @@ class VerificationResult:
     ``residuals_by_degree[d - 1]`` is the maximum over all words of length
     ``d``. ``max_residual`` covers degrees 1 through ``order``. ``passed``
     also requires that every B coefficient have positive real part. If
-    requested, ``leading_l2`` is the Euclidean norm of all degree ``order + 1``
-    word errors.
+    requested, ``leading_l1`` and ``leading_l2`` are the sum of the absolute
+    values and the Euclidean norm of all degree ``order + 1`` word errors.
     """
 
     order: int
@@ -31,7 +39,17 @@ class VerificationResult:
     residuals_by_degree: tuple[mp.mpf, ...]
     min_real_b: mp.mpf
     passed: bool
+    leading_l1: mp.mpf | None = None
     leading_l2: mp.mpf | None = None
+
+
+class _LeadingNorms(NamedTuple):
+    """Norms of the degree ``order + 1`` error in the word basis and in the Lyndon basis."""
+
+    word_l1: mp.mpf
+    word_l2: mp.mpf
+    lyndon_l1: mp.mpf
+    lyndon_l2: mp.mpf
 
 
 class RefinementError(RuntimeError):
@@ -95,26 +113,42 @@ def _guarded_dps(ctx, order, m, magnitude, tolerance):
 def _word_errors(ctx, formula, order, consistency_squared):
     series, _, _ = _product_series(ctx, order, formula.m, formula.b_values(ctx))
     errors = [ctx.sqrt(_fraction_value(ctx, consistency_squared))]
-    leading_l2 = None
+    leading = None
     for degree in range(2, order + 1):
         target = ctx.one / factorial(degree)
         start, stop = 1 << degree, 1 << (degree + 1)
-        word_errors = [abs(value - target) for value in series[start:stop]]
-        errors.append(max(word_errors))
+        word_errors = [value - target for value in series[start:stop]]
+        magnitudes = [abs(error) for error in word_errors]
+        errors.append(max(magnitudes))
         if degree > formula.order:
-            leading_l2 = ctx.sqrt(ctx.fsum(error**2 for error in word_errors))
-    return errors, leading_l2
+            basis = _lyndon_basis_coefficients(ctx, formula.order, word_errors, start)
+            leading = _LeadingNorms(
+                word_l1=ctx.fsum(magnitudes),
+                word_l2=ctx.sqrt(ctx.fsum(error**2 for error in magnitudes)),
+                lyndon_l1=ctx.fsum(abs(value) for value in basis),
+                lyndon_l2=ctx.sqrt(ctx.fsum(abs(value) ** 2 for value in basis)),
+            )
+    return errors, leading
+
+
+def _lyndon_basis_coefficients(ctx, order, word_errors, start):
+    """Coefficients of the degree ``order + 1`` error in the Lyndon basis, in word order."""
+    coefficients = []
+    for word, lower in zip(leading_lyndon_words(order), leading_lyndon_basis(order), strict=True):
+        error = word_errors[word_index(word) - start]
+        coefficients.append(error - ctx.fsum(t * coefficients[j] for j, t in lower))
+    return coefficients
 
 
 def _word_diagnostics(formula, dps):
-    """Measure the word errors and leading norm without certification."""
+    """Measure the word errors and leading norms without certification."""
     _require_positive_int(dps, "working precision")
     ctx = _context(dps)
     _, consistency_squared, magnitude = _exact_components(formula)
     order = formula.order + 1
     ctx.dps = _guarded_dps(ctx, order, formula.m, magnitude, ctx.mpf("1e-12"))
-    errors, leading_l2 = _word_errors(ctx, formula, order, consistency_squared)
-    return ctx, errors, leading_l2
+    errors, leading = _word_errors(ctx, formula, order, consistency_squared)
+    return ctx, errors, leading
 
 
 def _word_verdict(formula, dps, tolerance):
@@ -147,8 +181,8 @@ def verify(
 
     The supplied coefficient strings are evaluated as written, including their
     consistency error after rounding or truncation. ``include_leading`` also
-    reports the maximum and Euclidean norm of the degree ``order + 1`` word
-    errors, outside the pass criterion.
+    reports the maximum, the sum of the absolute values and the Euclidean norm
+    of the degree ``order + 1`` word errors, outside the pass criterion.
     ``dps`` sets the minimum decimal working precision, and ``tolerance`` sets
     an absolute bound for each word. Consistency and positivity are checked
     exactly. A passing higher-degree check requires interval bounds within the
@@ -179,7 +213,7 @@ def verify(
     for extra in (0, 30):
         ctx = _context(dps + extra)
         tolerance_value = _fraction_value(ctx, tolerance_exact)
-        errors, leading_l2 = _word_errors(ctx, formula, order, consistency_squared)
+        errors, leading = _word_errors(ctx, formula, order, consistency_squared)
         max_residual = max(errors[: formula.order])
         if not admissible:
             break
@@ -202,7 +236,8 @@ def verify(
         residuals_by_degree=tuple(errors),
         min_real_b=_fraction_value(ctx, min_real),
         passed=passed,
-        leading_l2=leading_l2,
+        leading_l1=None if leading is None else leading.word_l1,
+        leading_l2=None if leading is None else leading.word_l2,
     )
 
 

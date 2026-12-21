@@ -44,18 +44,28 @@ At increased precision, the refiner takes a nearby seed, enforces consistency, a
 
 The number of formal words grows exponentially with the order. The examples use the same verification procedure for orders 4, 6, 8, and 10.
 
+## Leading error norms
+
+For a formula of order $p$, write $[w]S$ for the coefficient of the word $w$ in the degree-$p+1$ term of the product. The leading word errors are the differences $[w]S-1/(p+1)!$ over the $2^{p+1}$ words of that degree. Their L1 norm is the leading-error indicator of the paper,
+
+$$
+\mathcal{E}_{p+1}=\sum_{w\in\{A,B\}^{p+1}}\left\lvert [w]S-\frac{1}{(p+1)!}\right\rvert.
+$$
+
+The leading term of the local error is $h^{p+1}$ times the sum of the words weighted by their errors. Its norm is therefore at most $\mathcal{E}_{p+1}h^{p+1}\max(\lVert A\rVert,\lVert B\rVert)^{p+1}$. The diagnostics store this norm as `leading_word_l1` and the Euclidean norm of the same errors as `leading_word_l2`.
+
+The leading error is a homogeneous Lie polynomial, as in the verification argument above, so it has unique coefficients $e_\ell$ in the Lyndon basis. Here $\ell$ runs over the Lyndon words of degree $p+1$ with $A<B$, and the basis element $P_\ell$ is the standard bracketing of $\ell$. A word $\ell=uv$, with $v$ its longest proper Lyndon suffix, has $P_\ell=[P_u,P_v]$. For example, $P_{AAB}=[A,[A,B]]$ and $P_{ABB}=[[A,B],B]$. The diagnostics store $\sum_\ell\lvert e_\ell\rvert$ as `leading_lyndon_l1` and $\bigl(\sum_\ell\lvert e_\ell\rvert^2\bigr)^{1/2}$ as `leading_lyndon_l2`.
+
+Each $P_\ell$ is the word $\ell$ plus words that follow $\ell$ lexicographically. The error of a Lyndon word $\ell$ is therefore $e_\ell$ plus multiples of $e_{\ell'}$ for the Lyndon words $\ell'<\ell$, and the coefficients follow by forward substitution. The Lyndon word errors equal the $e_\ell$ at degree 3 but not beyond. For example, $P_{AAABB}=[A,[A,[[A,B],B]]]$ contains $AABAB$ with coefficient $-2$, so the error of $AABAB$ is $e_{AABAB}-2e_{AAABB}$. The basis, and so the two norms, change if the letters are ordered $B<A$.
+
+These are formal norms. Evaluating the error on a pair of concrete operators can give a different ranking of formulas.
+
 ## Optimisation on the solution manifold
 
 Write $F(y)$ for the original Lyndon word conditions in the free coordinates $y$. At a regular solution, the null space of $DF(y)$ gives the directions in which coefficients can move while satisfying the order equations to first order. In the order-4 example with $m=12$, the Jacobian has full row rank and leaves four complex directions. Optimisation adds a scalar objective to the order equations and imposes the real-part floor on each $B$ coefficient.
 
 Guard digits limit cancellation errors when nearly dependent order equations are combined. The solver uses a singular value decomposition of the initial Jacobian to scale the equations before solving the real constrained problem with sequential least squares programming. [SciPy SLSQP documentation](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html)
 
-For a target order $p$, the `error` objective is the Euclidean norm of the leading word errors.
-
-$$
-\left(\sum_{w\in\{A,B\}^{p+1}}\left\lvert [w]S-\frac{1}{(p+1)!}\right\rvert^2\right)^{1/2},
-$$
-
-where $[w]S$ is the word coefficient in the degree-$p+1$ term of the product. This is a norm in the formal word basis. Evaluating the same error on a pair of concrete operators can give a different ranking of formulas.
+For a target order $p$, the `error` objective is the L1 norm $\mathcal{E}_{p+1}$ of the [leading word errors](#leading-error-norms). This norm is not differentiable where a word error vanishes. If the free directions allow the leading error to vanish altogether, the local solve can stop before reaching that point, and reports that it found no further improvement.
 
 The solver refines candidates in arbitrary precision as needed and checks the returned coefficients against every word through the target order. It also evaluates the objective on the returned coefficients. A fixed order and $m$ can admit multiple local optima for the same objective. Comparing verified results from different starting formulas helps find smaller objective values.

@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from mpmath import mp, nstr
 
-from quantum_splitting import Formula, formula_diagnostics, load_formula
+from complex_splitting import Formula, formula_diagnostics, load_formula
 
 EXAMPLES = Path(__file__).resolve().parent
 COEFFICIENTS = EXAMPLES.parent / "coefficients"
@@ -32,14 +32,14 @@ def plot_profile(ax: Axes, formula: Formula, heading: str = "") -> None:
     diagnostics = formula_diagnostics(formula, dps=WORKING_DIGITS)
     norm = nstr(diagnostics.b_l1, 4, strip_zeros=False)
     leading_error = nstr(
-        diagnostics.leading_error_l2, 4, strip_zeros=False, min_fixed=0, max_fixed=0
+        diagnostics.leading_word_l1, 4, strip_zeros=False, min_fixed=0, max_fixed=0
     )
     mantissa, _, exponent = leading_error.partition("e")
     if exponent:
         leading_error = rf"{mantissa}\times 10^{{{int(exponent)}}}"
     title = (
         f"Order {formula.order} ($m={formula.m}$)\n"
-        rf"$\|b\|_1={norm}$    Leading $L_2$ error $={leading_error}$"
+        rf"$\|b\|_1={norm}$    Leading $L_1$ error $={leading_error}$"
     )
     ax.set_title(f"{heading}\n{title}" if heading else title)
     ax.set_axisbelow(True)
@@ -112,7 +112,7 @@ def convergence_errors(formula: Formula, exact, selection: str) -> list[float]:
 
 
 def plot_convergence(common: Formula, groups: dict[str, list[Formula]], path: Path) -> None:
-    """Compare the global Frobenius errors on a dissipative 2 by 2 system."""
+    """Compare the global Frobenius errors on a non-unitary 2 by 2 system."""
     fig, axes = plt.subplots(
         1, len(groups), figsize=(10, 4.6), sharex=True, sharey=True, layout="constrained"
     )

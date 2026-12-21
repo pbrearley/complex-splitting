@@ -10,15 +10,15 @@ import numpy as np
 import pytest
 from mpmath import mp
 
-from quantum_splitting import (
+from complex_splitting import (
     Formula,
     load_formula,
     optimize,
     save_formula,
     verify,
 )
-from quantum_splitting._kernel import LeadingError, OrderConditions, WordErrors
-from quantum_splitting.optimize import OptimizationResult
+from complex_splitting._kernel import LeadingError, OrderConditions, WordErrors
+from complex_splitting.optimize import OptimizationResult
 
 COEFFICIENTS = Path(__file__).resolve().parents[1] / "coefficients"
 
@@ -64,24 +64,24 @@ def test_word_error_jacobian_matches_central_differences(m):
         np.testing.assert_allclose(jacobian[:, column], finite_difference, rtol=0, atol=1e-8)
 
 
-def test_leading_error_norm_matches_strang_coefficients():
+def test_leading_error_norms_match_strang_coefficients():
     strang = Formula(2, 1, (("1/2", "0"),))
     # Among the eight words, ABA has error -1/6, AAB/BAA/BAB have 1/12,
     # ABB/BBA have -1/24, and the pure words have zero error.
-    expected = sqrt(5 / 96)
     conditions = OrderConditions(2, 1)
-    numerical = sqrt(LeadingError(2, 1).value(np.zeros(conditions.n_free)))
+    numerical = LeadingError(2, 1).value(np.zeros(conditions.n_free))
+    report = verify(strang, dps=60, include_leading=True)
 
-    assert numerical == pytest.approx(expected, rel=1e-13)
-    assert float(verify(strang, dps=60, include_leading=True).leading_l2) == pytest.approx(
-        expected, rel=1e-13
-    )
+    assert numerical == pytest.approx(1 / 2, rel=1e-13)
+    assert float(report.leading_l1) == pytest.approx(1 / 2, rel=1e-13)
+    assert float(report.leading_l2) == pytest.approx(sqrt(5 / 96), rel=1e-13)
+    assert verify(strang).leading_l1 is None
     assert verify(strang).leading_l2 is None
 
 
 def _objective_value(formula, objective):
     if objective == "error":
-        return float(verify(formula, dps=70, include_leading=True).leading_l2)
+        return float(verify(formula, dps=70, include_leading=True).leading_l1)
     ctx = mp.clone()
     ctx.dps = 70
     b = formula.b_values(ctx)
@@ -162,7 +162,7 @@ def test_optimisation_without_a_budget_restarts_from_the_verified_best(monkeypat
         calls.append(formula)
         return improved if len(calls) == 1 else stalled
 
-    module = import_module("quantum_splitting.optimize")
+    module = import_module("complex_splitting.optimize")
     monkeypatch.setattr(module, "_optimize_pass", optimise_pass)
 
     result = optimize(seed, objective="l2")

@@ -1,9 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software or its coefficients, please cite the work below."
-title: Splitting Coefficients for Dissipative Dynamics
+title: Splitting Coefficients for Non-Unitary Dynamics
 type: software
 license: MIT
 version: 0.1.0
+repository-code: https://github.com/pbrearley/complex-splitting
 authors:
   - family-names: Brearley
     given-names: Peter
