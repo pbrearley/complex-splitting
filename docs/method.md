@@ -20,7 +20,7 @@ q(t)=\sum_{\ell=0}^{j} b_\ell-t,
 \qquad \frac{j}{m}<t<\frac{j+1}{m}.
 $$
 
-The offset $q$ is the difference between the cumulative $B$ time and the cumulative $A$ time. Symmetry and consistency give $q(1-t)=-q(t)$. The search uses the scaled midpoint values $z_j=m\,q((j+1/2)/m)$. Within interval $j$, with $t=(j+u)/m$, the scaled offset is $m q(t)=z_j+1/2-u$.
+The offset $q$ is the difference between the cumulative $B$ time and the cumulative $A$ time. Symmetry and consistency give $q(1-t)=-q(t)$. The search uses the scaled midpoint values $z_j=m q((j+1/2)/m)$. Within interval $j$, with $t=(j+u)/m$, the scaled offset is $m q(t)=z_j+1/2-u$.
 
 Writing $X=A+B$ and $Y=B$, factor out the cumulative $Y$ motion and center the constant $X$ evolution at $t=1/2$. This gives the centered product $e^{-hX/2}S(h)e^{-hX/2}$, with the identity as its target. The remaining evolution has letters proportional to $\operatorname{ad}_X^r\operatorname{ad}_Y^k X$ of weight $k+r+1$, with $k\ge 1$. These letters freely generate the commutator ideal in the Lie algebra on $X$ and $Y$, by eliminating $Y$ and then $X$.
 
@@ -36,9 +36,9 @@ The centered transformation preserves the order conditions while improving the c
 
 ## Full-word verification and refinement
 
-In the original alphabet $A<B$, every word of length $d$ has coefficient $1/d!$ in the degree-$d$ term of $e^{h(A+B)}$. Palindromic reversal gives $S(-h)=S(h)^{-1}$, so the formal logarithm of $S$ contains only odd degrees. After consistency, the first possible discrepancy is an odd-degree homogeneous Lie polynomial. The Lyndon Lie basis expands triangularly into associative words. Once the lower degrees match, vanishing of the Lyndon word errors at the next odd degree forces every word error at that degree to vanish.
+In the original alphabet $A<B$, every word of length $d$ has coefficient $1/d!$ in the term of degree $d$ of $e^{h(A+B)}$. Palindromic reversal gives $S(-h)=S(h)^{-1}$, so the formal logarithm of $S$ contains only odd degrees. After consistency, the first possible discrepancy is an odd-degree homogeneous Lie polynomial. The Lyndon Lie basis expands triangularly into associative words. Once the lower degrees match, vanishing of the Lyndon word errors at the next odd degree forces every word error at that degree to vanish.
 
-The verifier checks consistency and positivity using exact arithmetic on the stored coefficient strings. It expands the full product with guard digits and bounds the higher-degree errors using outward-rounded interval arithmetic. A pass requires each bound through degree $p$ to meet the tolerance. The optional degree-$p+1$ result measures the error at the next degree and is excluded from the pass criterion.
+The verifier checks consistency and positivity using exact arithmetic on the stored coefficient strings. It expands the full product with guard digits and bounds the higher-degree errors using outward-rounded interval arithmetic. A pass requires each bound through degree $p$ to meet the tolerance. The optional result at degree $p+1$ measures the error at the next degree and is excluded from the pass criterion.
 
 At increased precision, the refiner takes a nearby seed, enforces consistency, and iterates on the original odd-degree Lyndon word conditions. It checks the serialized result against the full-word conditions and checks real-part positivity. If there are free directions, a rounded formula can be close to multiple higher-precision solutions.
 
@@ -46,17 +46,19 @@ The number of formal words grows exponentially with the order. The examples use 
 
 ## Leading error norms
 
-For a formula of order $p$, write $[w]S$ for the coefficient of the word $w$ in the degree-$p+1$ term of the product. The leading word errors are the differences $[w]S-1/(p+1)!$ over the $2^{p+1}$ words of that degree. Their L1 norm is the leading-error indicator of the paper,
+For a formula of order $p$, write $[w]S$ for the coefficient of the word $w$ in the term of degree $p+1$ of the product. The leading word errors are the differences $[w]S-1/(p+1)!$ over the $2^{p+1}$ words of that degree. Their L1 norm is the leading-error indicator of the revised manuscript,
 
 $$
-\mathcal{E}_{p+1}=\sum_{w\in\{A,B\}^{p+1}}\left\lvert [w]S-\frac{1}{(p+1)!}\right\rvert.
+\mathcal{E}_{p+1}=\sum_{w\in\lbrace A,B\rbrace^{p+1}}\left\lvert [w]S-\frac{1}{(p+1)!}\right\rvert.
 $$
 
-The leading term of the local error is $h^{p+1}$ times the sum of the words weighted by their errors. Its norm is therefore at most $\mathcal{E}_{p+1}h^{p+1}\max(\lVert A\rVert,\lVert B\rVert)^{p+1}$. The diagnostics store this norm as `leading_word_l1` and the Euclidean norm of the same errors as `leading_word_l2`.
+The leading term of the local error is $h^{p+1}$ times the sum of the words weighted by their errors. Its norm is therefore at most $\mathcal{E}_{p+1}h^{p+1}\max(\lVert A\rVert,\lVert B\rVert)^{p+1}$. The diagnostics store the scalar sum $\mathcal{E}_{p+1}$ as `leading_word_l1` and the Euclidean norm of the same errors as `leading_word_l2`.
 
-The leading error is a homogeneous Lie polynomial, as in the verification argument above, so it has unique coefficients $e_\ell$ in the Lyndon basis. Here $\ell$ runs over the Lyndon words of degree $p+1$ with $A<B$, and the basis element $P_\ell$ is the standard bracketing of $\ell$. A word $\ell=uv$, with $v$ its longest proper Lyndon suffix, has $P_\ell=[P_u,P_v]$. For example, $P_{AAB}=[A,[A,B]]$ and $P_{ABB}=[[A,B],B]$. The diagnostics store $\sum_\ell\lvert e_\ell\rvert$ as `leading_lyndon_l1` and $\bigl(\sum_\ell\lvert e_\ell\rvert^2\bigr)^{1/2}$ as `leading_lyndon_l2`.
+When all conditions through degree $p$ hold exactly, the error at degree $p+1$ is a homogeneous Lie polynomial with unique coefficients $e_\ell$ in the Lyndon basis. Here $\ell$ runs over the Lyndon words of degree $p+1$ with $A<B$, and the basis element $P_\ell$ is the standard bracketing of $\ell$. A word $\ell=uv$, with $v$ its longest proper Lyndon suffix, has $P_\ell=[P_u,P_v]$. For example, $P_{AAB}=[A,[A,B]]$ and $P_{ABB}=[[A,B],B]$. The diagnostics store $\sum_\ell\lvert e_\ell\rvert$ as `leading_lyndon_l1` and $\bigl(\sum_\ell\lvert e_\ell\rvert^2\bigr)^{1/2}$ as `leading_lyndon_l2`.
 
 Each $P_\ell$ is the word $\ell$ plus words that follow $\ell$ lexicographically. The error of a Lyndon word $\ell$ is therefore $e_\ell$ plus multiples of $e_{\ell'}$ for the Lyndon words $\ell'<\ell$, and the coefficients follow by forward substitution. The Lyndon word errors equal the $e_\ell$ at degree 3 but not beyond. For example, $P_{AAABB}=[A,[A,[[A,B],B]]]$ contains $AABAB$ with coefficient $-2$, so the error of $AABAB$ is $e_{AABAB}-2e_{AAABB}$. The basis, and so the two norms, change if the letters are ordered $B<A$.
+
+For rounded or unverified formulas, lower-degree defects may remain. The triangular solve then gives the Lie polynomial matching the Lyndon words at degree $p+1$. Its other word coefficients can differ from the actual errors. Interpret the Lyndon norms as norms of this projection.
 
 These are formal norms. Evaluating the error on a pair of concrete operators can give a different ranking of formulas.
 

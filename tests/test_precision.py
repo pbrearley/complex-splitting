@@ -96,3 +96,26 @@ def test_refinement_to_fewer_digits_truncates_towards_zero():
         (Fraction("0.333"), Fraction("-1.28")),
     )
     assert truncated.m == original.m
+
+
+def test_interval_verdict_encloses_a_decimal_beyond_400_places():
+    from complex_splitting.precision import _word_verdict
+
+    # At b = 3/4 the BB error is exactly 5/8. The final digit makes it larger.
+    value = "0.75" + "0" * 398 + "1"
+    formula = Formula(2, 1, ((value, "0"),))
+    assert 2 * Fraction(value) ** 2 - Fraction(1, 2) > Fraction(5, 8)
+    assert _word_verdict(formula, 80, Fraction(5, 8)) is not True
+    assert not verify(formula, tolerance="0.625").passed
+
+
+def test_default_precision_resolves_high_precision_residual(tmp_path):
+    from complex_splitting import save_formula
+
+    archive = Path(__file__).resolve().parents[1] / "coefficients" / "order6_m16.json"
+    formula = refine(load_formula(archive), digits=100)
+    reference = verify(formula, dps=140).max_residual
+    saved = save_formula(formula, tmp_path / "refined.json")
+    assert saved.dps >= 120
+    assert abs(saved.residual_linf / reference - 1) < 1e-15
+    assert abs(verify(formula).max_residual / reference - 1) < 1e-15

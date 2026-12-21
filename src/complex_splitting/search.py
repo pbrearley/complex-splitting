@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from functools import lru_cache
 from itertools import count, islice, repeat
-from math import ceil, factorial, inf, isfinite, log10
+from math import factorial, inf, isfinite
 
 import numpy as np
 from numpy.typing import NDArray
@@ -63,11 +64,15 @@ class _SearchOptions:
     initial: Formula | None
     min_real: Fraction
     max_nfev: int
-    tolerance: float
+    tolerance: float | str
+
+    @property
+    def tolerance_places(self) -> int:
+        return -Decimal(str(self.tolerance)).adjusted()
 
     @property
     def verification_dps(self) -> int:
-        return max(40, ceil(-log10(self.tolerance)) + 10)
+        return max(40, self.tolerance_places + 10)
 
 
 @lru_cache(maxsize=4)
@@ -167,7 +172,7 @@ def _verified_result(
 ) -> SearchResult:
     if screen:
         estimate, bound = _estimated_residual(formula)
-        if estimate - bound > _SKIP_MARGIN * max(options.tolerance, _SCREEN_TOLERANCE):
+        if estimate - bound > _SKIP_MARGIN * max(float(options.tolerance), _SCREEN_TOLERANCE):
             # Neither acceptance nor refinement is possible, so skip the costly check.
             return SearchResult(formula, estimate, attempts, False, verified=False)
 
@@ -180,7 +185,7 @@ def _verified_result(
 
     # Spend arbitrary-precision iterations only on an admissible nearby seed.
     try:
-        refined = _refine(formula, digits=ceil(1 - log10(options.tolerance)), max_iterations=40)
+        refined = _refine(formula, digits=1 + options.tolerance_places, max_iterations=40)
     except RefinementError:
         return result
     if not above_real_floor(refined, options.min_real):
@@ -217,7 +222,7 @@ def search(
     initial: Formula | None = None,
     min_real: float | str = 0.0,
     max_nfev: int = _DEFAULT_MAX_NFEV,
-    tolerance: float = 1e-12,
+    tolerance: float | str = 1e-12,
     workers: int = 1,
     on_improvement: Callable[[SearchResult], None] | None = None,
     on_progress: Callable[[int, SearchResult], None] | None = None,
@@ -261,8 +266,15 @@ def search(
     if type(workers) is not int or workers < 1:
         raise ValueError("workers must be a positive integer")
     floor = real_floor(min_real, m)
-    if not isfinite(tolerance) or tolerance <= 0:
+    # Preserve the decimal threshold for verification. Only the fast screen
+    # uses a binary64 approximation of it.
+    try:
+        threshold = Decimal(str(tolerance))
+    except InvalidOperation:
+        raise ValueError("tolerance must be positive and finite") from None
+    if not threshold.is_finite() or threshold <= 0:
         raise ValueError("tolerance must be positive and finite")
+    tolerance = str(threshold)
     if initial is not None and (initial.order != order or initial.m != m):
         raise ValueError("initial formula must have the requested order and m")
 

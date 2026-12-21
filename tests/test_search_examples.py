@@ -161,3 +161,22 @@ def test_search_command_records_seed_for_a_random_start(tmp_path, use_initial):
         assert "seed" not in record
     else:
         assert record["seed"] == 0
+
+
+def test_initial_search_and_verify_respect_the_same_decimal_limit(tmp_path):
+    source = tmp_path / "seed.json"
+    output = tmp_path / "out.json"
+    cs.save_formula(cs.Formula(2, 1, (("0.4999999999995", "0"),)), source)
+    tolerance = "9.99999999999999999e-13"
+    options = ["--tolerance", tolerance]
+    assert main(["verify", str(source), *options]) == 1
+    args = ["search", "--order", "2", "--m", "1", "--initial", str(source)]
+    assert main([*args, *options, "-o", str(output)]) == 0
+    assert main(["verify", str(output), *options]) == 0
+
+
+def test_search_reports_the_residual_of_the_archived_seed():
+    formula = cs.load_formula(ROOT / "coefficients/order4_m4.json")
+    result = cs.search(4, 4, initial=formula, verbose=False)
+    assert result.attempts == 0
+    assert result.residual == pytest.approx(1.16619037896906e-64, rel=1e-14, abs=0)

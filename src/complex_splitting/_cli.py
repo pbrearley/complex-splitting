@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-from math import ceil, log10
 from pathlib import Path
 from typing import Sequence
 
@@ -42,7 +41,7 @@ def _parser() -> argparse.ArgumentParser:
         help="residual evaluation budget per start (%(default)s)",
     )
     search_parser.add_argument(
-        "--tolerance", type=float, default=1e-12, help="maximum full-word residual (1e-12)"
+        "--tolerance", default="1e-12", help="maximum full-word residual (1e-12)"
     )
     search_parser.add_argument("--workers", type=int, default=1, help="parallel processes (1)")
     _add_output(search_parser)
@@ -110,15 +109,13 @@ def _search(args: argparse.Namespace) -> int:
         workers=args.workers,
         on_improvement=save_best,
     )
-    save_formula(
-        result.formula, args.output, dps=max(80, 20 + ceil(-log10(args.tolerance))), seed=seed
-    )
+    diagnostics = save_formula(result.formula, args.output, seed=seed)
+    assert diagnostics is not None
     print(
         f"Search {'converged' if result.converged else 'exhausted'} after {result.attempts} starts"
     )
-    print(
-        f"{result.residual_label.capitalize()} through order {args.order} = {result.residual:.6e}"
-    )
+    residual = nstr(diagnostics.residual_linf, 7, min_fixed=0, max_fixed=0)
+    print(f"Maximum word error through order {args.order} = {residual}")
     print(f"Saved {args.output}")
     return 0 if result.converged else 1
 

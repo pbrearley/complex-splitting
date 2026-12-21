@@ -70,7 +70,7 @@ def test_default_selections_record_the_leading_error_indicators_of_the_paper(ord
     path = COEFFICIENTS / f"order{order}_m{m}.json"
     stored = json.loads(path.read_text(encoding="utf-8"))["diagnostics"]
 
-    assert float(stored["leading_word_l1"]) == pytest.approx(float(indicator), rel=5e-4)
+    assert format(float(stored["leading_word_l1"]), ".3e") == format(float(indicator), ".3e")
 
 
 @pytest.mark.parametrize("m", [2, 3])

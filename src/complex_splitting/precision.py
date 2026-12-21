@@ -132,7 +132,7 @@ def _word_errors(ctx, formula, order, consistency_squared):
 
 
 def _lyndon_basis_coefficients(ctx, order, word_errors, start):
-    """Coefficients of the degree ``order + 1`` error in the Lyndon basis, in word order."""
+    """Fit the Lie polynomial matching the degree ``order + 1`` Lyndon words."""
     coefficients = []
     for word, lower in zip(leading_lyndon_words(order), leading_lyndon_basis(order), strict=True):
         error = word_errors[word_index(word) - start]
@@ -140,10 +140,23 @@ def _lyndon_basis_coefficients(ctx, order, word_errors, start):
     return coefficients
 
 
+def _decimal_precision(formula):
+    """Count the most significant figures stored in any decimal component."""
+    return max(
+        (
+            len(decimal.as_tuple().digits)
+            for pair in formula.b_half
+            for part in pair
+            if "/" not in part and (decimal := Decimal(part))
+        ),
+        default=0,
+    )
+
+
 def _word_diagnostics(formula, dps):
     """Measure the word errors and leading norms without certification."""
     _require_positive_int(dps, "working precision")
-    ctx = _context(dps)
+    ctx = _context(max(dps, _decimal_precision(formula) + 20))
     _, consistency_squared, magnitude = _exact_components(formula)
     order = formula.order + 1
     ctx.dps = _guarded_dps(ctx, order, formula.m, magnitude, ctx.mpf("1e-12"))
@@ -157,7 +170,13 @@ def _word_verdict(formula, dps, tolerance):
     ctx.dps = dps
     limit = _fraction_value(ctx, tolerance)
     order = formula.order
-    series, _, _ = _product_series(ctx, order, formula.m, formula.b_values(ctx))
+    # Direct interval parsing of a long decimal can drop its final digits.
+    # Divide the exact integer numerator and denominator with outward rounding.
+    half = tuple(
+        ctx.mpc(_fraction_value(ctx, Fraction(re)), _fraction_value(ctx, Fraction(im)))
+        for re, im in formula.b_half
+    )
+    series, _, _ = _product_series(ctx, order, formula.m, _mirror(half, formula.m))
     inconclusive = False
     for degree in range(2, order + 1):
         target = ctx.one / factorial(degree)
@@ -189,7 +208,7 @@ def verify(
     tolerance. Pass a decimal string to specify a tolerance exactly.
     """
     _require_positive_int(dps, "working precision")
-    ctx = _context(dps)
+    ctx = _context(max(dps, _decimal_precision(formula) + 20))
     try:
         if hasattr(tolerance, "_mpf_") and ctx.isfinite(tolerance):
             tolerance_exact = Fraction(*to_rational(tolerance._mpf_))
@@ -316,16 +335,7 @@ def refine(formula: Formula, *, digits: int = 80, max_iterations: int = 12) -> F
     """
     _require_positive_int(digits, "digits")
     _require_positive_int(max_iterations, "max_iterations")
-    decimal_precision = max(
-        (
-            len(decimal.as_tuple().digits)
-            for pair in formula.b_half
-            for part in pair
-            if "/" not in part and (decimal := Decimal(part))
-        ),
-        default=0,
-    )
-    if digits < decimal_precision:
+    if digits < _decimal_precision(formula):
         return _truncate(formula, digits=digits)
     return _refine(formula, digits=digits, max_iterations=max_iterations)
 

@@ -2,7 +2,7 @@
 
 ## Coefficient files
 
-The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the selections with the lowest leading word L1 error among the verified solutions of our searches. This error is the leading-error indicator $\mathcal{E}_{p+1}$ of the paper. The `_minl1.json` suffix identifies the selections for a low 1-norm of the $B$ coefficients. The search scripts write the order-4 baseline and the low-error results in `examples/`. [Example coefficient index](../coefficients/README.md)
+The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the selections with the lowest leading word L1 error among the verified solutions of our searches. This error is the leading-error indicator $\mathcal{E}_{p+1}$ of the revised manuscript. The `_minl1.json` suffix identifies the selections for a low 1-norm of the $B$ coefficients. The search scripts save the first verified solution in `examples/`. Use the archived files to reproduce the revised manuscript. [Example coefficient index](../coefficients/README.md)
 
 ```json
 {
@@ -39,10 +39,10 @@ Saved coefficient files include a `diagnostics` object. A word error is the diff
 | `b_l1`, `b_l2` | L1 and L2 norms of the full $B$ coefficient sequence |
 | `imag_b_l1` | L1 norm of the imaginary parts of the full $B$ coefficient sequence |
 | `residual_linf` | Largest absolute word error across degrees 1 through $p$, the residual of the order conditions |
-| `leading_word_l1`, `leading_word_l2` | L1 and L2 norms of the coefficients of the degree-$p+1$ error in the word basis, over all $2^{p+1}$ words |
-| `leading_lyndon_l1`, `leading_lyndon_l2` | L1 and L2 norms of the coefficients of the degree-$p+1$ error in the Lyndon basis of commutators |
+| `leading_word_l1`, `leading_word_l2` | L1 and L2 norms of the word errors at degree $p+1$, over all $2^{p+1}$ words |
+| `leading_lyndon_l1`, `leading_lyndon_l2` | L1 and L2 norms of the [Lie coefficients in the Lyndon basis](method.md#leading-error-norms) at degree $p+1$ |
 
-The field `leading_word_l1` is the leading-error indicator $\mathcal{E}_{p+1}$ of the paper. [Leading error norms](method.md#leading-error-norms)
+The field `leading_word_l1` is the leading-error indicator $\mathcal{E}_{p+1}$ of the revised manuscript. [Leading error norms](method.md#leading-error-norms)
 
 ## Commands
 
@@ -108,7 +108,7 @@ Start with a formula whose full-word residual is at most `1e-12` through the req
 | --- | --- |
 | `l1` (default) | $\sum_{j=0}^{m} \lvert b_j\rvert$ |
 | `l2` | $\left(\sum_{j=0}^{m} \lvert b_j\rvert^2\right)^{1/2}$ |
-| `error` | L1 norm of the degree-$p+1$ word-coefficient error |
+| `error` | L1 norm of the word errors at degree $p+1$ |
 
 To minimise the leading error from the command line, first search for a starting formula and then pass it to `optimize`.
 
@@ -118,7 +118,7 @@ complex-splitting optimize examples/order4_m12_search.json --objective error --d
   -o examples/order4_m12_minerror.json
 ```
 
-`--digits` sets the significant figures for refinement and must be at least 15. The output is checked after rounding against every word through degree $p$ with absolute tolerance $10^{1-\text{digits}}$. The optimised metric is reported on those coefficients. Use `verify --leading` to report the maximum absolute, L1, and L2 errors across the degree-$p+1$ words. The `error` objective uses the L1 error.
+`--digits` sets the significant figures for refinement and must be at least 15. The output is checked after rounding against every word through degree $p$ with absolute tolerance $10^{1-\text{digits}}$. The optimised metric is reported on those coefficients. Use `verify --leading` to report the maximum absolute, L1, and L2 errors across all words of degree $p+1$. The `error` objective uses the L1 error.
 
 The optimiser periodically recomputes the constraint scaling at the best verified coefficients and continues until local convergence or a pass with no verified improvement. Use `--max-iterations` to set an explicit budget. Different starting formulas can lead to different local solutions and objective values.
 
@@ -126,12 +126,12 @@ The optimiser periodically recomputes the constraint scaling at the best verifie
 
 The convergence example uses the noncommuting matrices
 
-$$
+```math
 A=\begin{pmatrix}0&-1\\1&0\end{pmatrix},\qquad
 B=\begin{pmatrix}0&0\\0&-1\end{pmatrix}.
-$$
+```
 
-$A$ is skew-Hermitian and $B$ is negative semidefinite. For the $m=4$ baseline and both selections at orders 6, 8, and 10, the script plots $\|S(T/N)^N-e^{T(A+B)}\|_F$ at the fixed final time $T=1$. The horizontal axis counts complete splitting steps. Each step contains $m$ $A$ factors and $m+1$ $B$ factors.
+$A$ is skew-Hermitian and $B$ is negative semidefinite. For the $m=4$ baseline and both selections at orders 6, 8, and 10, the script plots $\lVert S(T/N)^N-e^{T(A+B)}\rVert_F$ at the fixed final time $T=1$. The horizontal axis counts complete splitting steps. Each step contains $m$ $A$ factors and $m+1$ $B$ factors.
 
 The convergence panels share their scales and use the same order-4 baseline. The script computes the matrix errors at 80-digit working precision and estimates the observed order from the errors at 64 and 128 steps.
 

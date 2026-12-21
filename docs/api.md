@@ -12,6 +12,8 @@ Import the public names from `complex_splitting`.
 ## Search
 
 ```python
+from complex_splitting import search
+
 result = search(
     order=4,
     m=4,
@@ -33,7 +35,12 @@ result = search(
 
 ## Verification and refinement
 
+Run this example from the project root.
+
 ```python
+from complex_splitting import load_formula, refine, verify
+
+formula = load_formula("coefficients/order6_m16.json")
 report = verify(formula, dps=80, tolerance="1e-12", include_leading=False)
 more_digits = refine(formula, digits=100, max_iterations=12)
 fewer_digits = refine(formula, digits=20)

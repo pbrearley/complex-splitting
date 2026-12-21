@@ -27,7 +27,9 @@ class FormulaDiagnostics:
     are norms of the leading error, at degree ``order + 1``.
     ``leading_word_l1`` and ``leading_word_l2`` are norms of its coefficients
     in the word basis, and ``leading_lyndon_l1`` and ``leading_lyndon_l2``
-    are norms of its coefficients in the Lyndon basis of commutators.
+    are norms of the coefficients of the Lie polynomial matching its
+    Lyndon words. This reconstructs the full degree when all lower
+    order conditions hold exactly. Otherwise it is a projection.
     ``leading_word_l1`` is the leading-error indicator of the paper.
     """
 
@@ -47,7 +49,7 @@ def formula_diagnostics(formula: Formula, *, dps: int = 80) -> FormulaDiagnostic
 
     The leading errors are the sum of the absolute values (l1) and the
     Euclidean norm (l2) of the degree ``order + 1`` error coefficients, in the
-    word basis and in the Lyndon basis. The maximum word error covers degrees
+    word basis and after projection onto the Lyndon basis. The maximum word error covers degrees
     1 through the target order.
     """
     ctx, errors, leading = _word_diagnostics(formula, dps)
