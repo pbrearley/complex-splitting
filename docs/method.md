@@ -46,7 +46,7 @@ The number of formal words grows exponentially with the order. The examples use 
 
 ## Leading error norms
 
-For a formula of order $p$, write $[w]S$ for the coefficient of the word $w$ in the term of degree $p+1$ of the product. The leading word errors are the differences $[w]S-1/(p+1)!$ over the $2^{p+1}$ words of that degree. Their L1 norm is the leading-error indicator of the revised manuscript,
+For a formula of order $p$, write $[w]S$ for the coefficient of the word $w$ in the term of degree $p+1$ of the product. The leading word errors are the differences $[w]S-1/(p+1)!$ over the $2^{p+1}$ words of that degree. Their L1 norm is the leading-error indicator of the paper,
 
 $$
 \mathcal{E}_{p+1}=\sum_{w\in\lbrace A,B\rbrace^{p+1}}\left\lvert [w]S-\frac{1}{(p+1)!}\right\rvert.

@@ -2,7 +2,7 @@
 
 ## Coefficient files
 
-The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the selections with the lowest leading word L1 error among the verified solutions of our searches. This error is the leading-error indicator $\mathcal{E}_{p+1}$ of the revised manuscript. The `_minl1.json` suffix identifies the selections for a low 1-norm of the $B$ coefficients. The search scripts save the first verified solution in `examples/`. Use the archived files to reproduce the revised manuscript. [Example coefficient index](../coefficients/README.md)
+The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the selections with the lowest leading word L1 error among the verified solutions of our searches. This error is the leading-error indicator $\mathcal{E}_{p+1}$ of the paper. The `_minl1.json` suffix identifies the selections for a low 1-norm of the $B$ coefficients. The search scripts save the first verified solution in `examples/`. Use the archived files to reproduce the results in the paper. [Example coefficient index](../coefficients/README.md)
 
 ```json
 {
@@ -42,7 +42,7 @@ Saved coefficient files include a `diagnostics` object. A word error is the diff
 | `leading_word_l1`, `leading_word_l2` | L1 and L2 norms of the word errors at degree $p+1$, over all $2^{p+1}$ words |
 | `leading_lyndon_l1`, `leading_lyndon_l2` | L1 and L2 norms of the [Lie coefficients in the Lyndon basis](method.md#leading-error-norms) at degree $p+1$ |
 
-The field `leading_word_l1` is the leading-error indicator $\mathcal{E}_{p+1}$ of the revised manuscript. [Leading error norms](method.md#leading-error-norms)
+The field `leading_word_l1` is the leading-error indicator $\mathcal{E}_{p+1}$ of the paper. [Leading error norms](method.md#leading-error-norms)
 
 ## Commands
 

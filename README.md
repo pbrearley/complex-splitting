@@ -20,9 +20,7 @@ python -m pip install .
 
 ## Example coefficients
 
-The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the selections with the lowest leading word L1 error, the leading-error indicator $\mathcal{E}_{p+1}$ of the revised manuscript. The `_minl1.json` files prioritise a low coefficient 1-norm. Each archive records its search seed. [Example coefficient index](coefficients/README.md)
-
-The order-8 and order-10 tables accompany the revised manuscript. [arXiv v4](https://arxiv.org/abs/2511.19659v4) uses an earlier 65-stage order-8 formula. This release includes the 53-stage order-8 and 165-stage order-10 formulas.
+The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the selections with the lowest leading word L1 error, the leading-error indicator $\mathcal{E}_{p+1}$ of the paper. The `_minl1.json` files prioritise a low coefficient 1-norm. Each archive records its search seed. [Example coefficient index](coefficients/README.md)
 
 ## Search for coefficients
 

@@ -1,6 +1,6 @@
 # Example coefficients
 
-The order-4 formula at $m=4$ serves as a shared baseline. Orders 6, 8, and 10 each have a default selection with the lowest leading word L1 error among the verified solutions of our searches, and a `_minl1.json` selection for a low coefficient 1-norm. The leading word L1 error is the leading-error indicator $\mathcal{E}_{p+1}$ of the revised manuscript. Each file stores it as `leading_word_l1` in its diagnostics.
+The order-4 formula at $m=4$ serves as a shared baseline. Orders 6, 8, and 10 each have a default selection with the lowest leading word L1 error among the verified solutions of our searches, and a `_minl1.json` selection for a low coefficient 1-norm. The leading word L1 error is the leading-error indicator $\mathcal{E}_{p+1}$ of the paper. Each file stores it as `leading_word_l1` in its diagnostics.
 
 | File | Order | $m$ | Leading word L1 error | Coefficient 1-norm |
 | --- | ---: | ---: | ---: | ---: |
