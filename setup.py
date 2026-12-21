@@ -9,8 +9,8 @@ compile_args = ["/O2", "/std:c++17"] if sys.platform == "win32" else ["-O3", "-s
 setup(
     ext_modules=[
         Extension(
-            "quantum_splitting._iterated",
-            ["src/quantum_splitting/_iterated.cpp"],
+            "complex_splitting._iterated",
+            ["src/complex_splitting/_iterated.cpp"],
             language="c++",
             extra_compile_args=compile_args,
         )

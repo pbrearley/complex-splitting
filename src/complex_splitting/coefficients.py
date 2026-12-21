@@ -73,11 +73,12 @@ def save_formula(
             "dps": result.dps,
             "b_l1": scientific(result.b_l1),
             "b_l2": scientific(result.b_l2),
-            "max_word_error": scientific(result.max_word_error),
-            "leading_error_l2": scientific(result.leading_error_l2),
-            "leading_error_max": scientific(result.leading_error_max),
-            "min_abs_real_b": scientific(result.min_abs_real_b),
-            "min_abs_imag_b": scientific(result.min_abs_imag_b),
+            "imag_b_l1": scientific(result.imag_b_l1),
+            "residual_linf": scientific(result.residual_linf),
+            "leading_word_l1": scientific(result.leading_word_l1),
+            "leading_word_l2": scientific(result.leading_word_l2),
+            "leading_lyndon_l1": scientific(result.leading_lyndon_l1),
+            "leading_lyndon_l2": scientific(result.leading_lyndon_l2),
         }
 
     destination = Path(path)

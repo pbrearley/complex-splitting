@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from quantum_splitting import save_formula, search
+from complex_splitting import save_formula, search
 
 ORDER = 10
 M = 164

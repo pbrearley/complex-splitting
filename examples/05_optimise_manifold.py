@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from quantum_splitting import optimize, save_formula, search
+from complex_splitting import optimize, save_formula, search
 
 ORDER = 4
 M = 12  # Six free complex coefficients for two complex conditions.

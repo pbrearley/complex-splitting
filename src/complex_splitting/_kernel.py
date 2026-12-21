@@ -236,7 +236,11 @@ class WordErrors(_ProductEvaluator):
 
 
 class LeadingError(_ProductEvaluator):
-    """Squared word-basis error at degree `order + 1` and its gradient."""
+    """L1 norm of the word-basis error at degree `order + 1` and its gradient.
+
+    The pure words have zero error in these coordinates, so the sum over the
+    mixed words covers every word of that degree.
+    """
 
     def __init__(self, order: int, m: int) -> None:
         if order < 2:
@@ -244,12 +248,15 @@ class LeadingError(_ProductEvaluator):
         super().__init__(m, _leading_error_plan(order))
 
     def value(self, y: ArrayLike) -> float:
-        """Return the squared Euclidean norm of the leading residual."""
-        residual = self.residual(y)
-        return float(np.vdot(residual, residual).real)
+        """Return the sum of the absolute values of the leading residual."""
+        return float(np.abs(self.residual(y)).sum())
 
     def value_gradient(self, y: ArrayLike) -> tuple[float, NDArray[np.complex128]]:
-        """Return the objective and gradient with `dE = Re(vdot(gradient, dy))`."""
+        """Return the objective and gradient with `dE = Re(vdot(gradient, dy))`.
+
+        A word with zero error contributes zero, which is a subgradient there.
+        """
         residual, jacobian = self.residual_jacobian(y)
-        gradient = 2 * (jacobian.conj().T @ residual)
-        return float(np.vdot(residual, residual).real), gradient
+        magnitude = np.abs(residual)
+        phase = np.divide(residual, magnitude, out=np.zeros_like(residual), where=magnitude > 0)
+        return float(magnitude.sum()), jacobian.conj().T @ phase

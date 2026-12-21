@@ -7,19 +7,58 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from quantum_splitting import Formula, load_formula, search, verify
-from quantum_splitting._centered import CenteredConditions
-from quantum_splitting._kernel import OrderConditions
-from quantum_splitting._words import count_order_conditions, lyndon_words
+from complex_splitting import Formula, load_formula, search, verify
+from complex_splitting._centered import CenteredConditions
+from complex_splitting._kernel import OrderConditions
+from complex_splitting._words import (
+    count_order_conditions,
+    leading_lyndon_basis,
+    leading_lyndon_words,
+    lyndon_bracket,
+    lyndon_words,
+)
 
 COEFFICIENTS = Path(__file__).resolve().parents[1] / "coefficients"
 # The package re-exports the search function under the same name.
-search_module = import_module("quantum_splitting.search")
+search_module = import_module("complex_splitting.search")
 
 
 def test_order_condition_count_matches_the_solver_words():
     for order in range(2, 13, 2):
         assert count_order_conditions(order) == len(lyndon_words(order))
+
+
+def test_leading_lyndon_words_are_the_conditions_gained_at_the_next_order():
+    for order in range(2, 11, 2):
+        words = leading_lyndon_words(order)
+        assert words == tuple(word for word in lyndon_words(order + 2) if len(word) == order + 1)
+        assert len(words) == count_order_conditions(order + 2) - count_order_conditions(order)
+
+
+def test_lyndon_basis_is_the_standard_bracketing():
+    assert dict(lyndon_bracket("AAB")) == {"AAB": 1, "ABA": -2, "BAA": 1}
+    assert dict(lyndon_bracket("ABB")) == {"ABB": 1, "BAB": -2, "BBA": 1}
+    # [A, [A, [[A, B], B]]]
+    assert dict(lyndon_bracket("AAABB")) == {
+        "AAABB": 1,
+        "AABAB": -2,
+        "AABBA": -1,
+        "ABABA": 4,
+        "ABBAA": -1,
+        "BABAA": -2,
+        "BBAAA": 1,
+    }
+
+
+def test_lyndon_basis_is_unitriangular_on_the_lyndon_words():
+    for order in range(2, 11, 2):
+        words = leading_lyndon_words(order)
+        lower = leading_lyndon_basis(order)
+        for i, word in enumerate(words):
+            row = [lyndon_bracket(element).get(word, 0) for element in words]
+            assert row[i] == 1
+            assert not any(row[i + 1 :])
+            assert dict(lower[i]) == {j: t for j, t in enumerate(row[:i]) if t}
 
 
 def test_centered_conditions_match_example_root_and_directional_derivative():

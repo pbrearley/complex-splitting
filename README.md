@@ -1,6 +1,6 @@
-# Splitting Coefficients for Dissipative Dynamics
+# Splitting Coefficients for Non-Unitary Dynamics
 
-[![CI](https://github.com/pbrearley/quantum-splitting/actions/workflows/tests.yml/badge.svg)](https://github.com/pbrearley/quantum-splitting/actions/workflows/tests.yml)
+[![CI](https://github.com/pbrearley/complex-splitting/actions/workflows/tests.yml/badge.svg)](https://github.com/pbrearley/complex-splitting/actions/workflows/tests.yml)
 [![Docs](https://img.shields.io/badge/docs-guide-blue)](docs/getting-started.md)
 [![arXiv](https://img.shields.io/badge/arXiv-2511.19659-b31b1b)](https://arxiv.org/abs/2511.19659)
 [![Licence: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
@@ -20,7 +20,7 @@ python -m pip install .
 
 ## Example coefficients
 
-The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the low leading-error selections. The `_minl1.json` files prioritise a low coefficient 1-norm. Each archive records its search seed. [Example coefficient index](coefficients/README.md)
+The `coefficients/` directory holds the order-4 baseline and pairs for orders 6, 8, and 10. The default filenames identify the selections with the lowest leading word L1 error, the leading-error indicator $\mathcal{E}_{p+1}$ of the paper. The `_minl1.json` files prioritise a low coefficient 1-norm. Each archive records its search seed. [Example coefficient index](coefficients/README.md)
 
 ## Search for coefficients
 
@@ -32,19 +32,19 @@ python examples/03_order8.py
 
 The script writes `examples/order8_m52.json`. [Search examples for all four orders](docs/getting-started.md#search-and-optimise-examples)
 
-The manifold optimisation example starts from an order-4 formula with $m=12$ and minimises the coefficient 1-norm, coefficient 2-norm, and leading word error in separate runs. [Optimisation example](examples/05_optimise_manifold.py)
+The manifold optimisation example starts from an order-4 formula with $m=12$ and minimises the coefficient 1-norm, coefficient 2-norm, and leading word L1 error in separate runs. [Optimisation example](examples/05_optimise_manifold.py)
 
 ## Verify and refine
 
 Run `python examples/06_verify_coefficients.py` to check the seven archived formulas. Run `python examples/07_refine_coefficients.py` to refine the order-6 formula to 100 significant figures and verify the result.
 
 ```bash
-quantum-splitting verify coefficients/order8_m52.json --tolerance 1e-63 --leading
-quantum-splitting refine coefficients/order8_m52.json --digits 20 \
+complex-splitting verify coefficients/order8_m52.json --tolerance 1e-63 --leading
+complex-splitting refine coefficients/order8_m52.json --digits 20 \
   -o examples/order8_m52_20digits.json
 ```
 
-The same commands are available via `python -m quantum_splitting`. [More examples](examples/README.md)
+The same commands are available via `python -m complex_splitting`. [More examples](examples/README.md)
 
 ## Plot the example coefficients
 

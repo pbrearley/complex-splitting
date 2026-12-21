@@ -4,7 +4,7 @@ from pathlib import Path
 
 from mpmath import nstr
 
-from quantum_splitting import load_formula, verify
+from complex_splitting import load_formula, verify
 
 COEFFICIENTS = Path(__file__).resolve().parents[1] / "coefficients"
 FORMULAS = (

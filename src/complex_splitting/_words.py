@@ -1,7 +1,9 @@
 """Combinatorial plans for series in the two noncommuting letters A and B."""
 
+from collections.abc import Mapping
 from functools import cache
 from itertools import product
+from types import MappingProxyType
 
 _BITS = str.maketrans("AB", "01")
 
@@ -21,6 +23,63 @@ def lyndon_words(order: int) -> tuple[str, ...]:
             if all(word < word[k:] + word[:k] for k in range(1, degree)):
                 words.append(word)
     return tuple(words)
+
+
+@cache
+def leading_lyndon_words(order: int) -> tuple[str, ...]:
+    """List the Lyndon words of degree ``order + 1`` in lexicographic order."""
+    degree = order + 1
+    words = []
+    for middle in product("AB", repeat=degree - 2):
+        word = "A" + "".join(middle) + "B"
+        if all(word < word[k:] + word[:k] for k in range(1, degree)):
+            words.append(word)
+    return tuple(words)
+
+
+def _is_lyndon(word: str) -> bool:
+    return all(word < word[k:] + word[:k] for k in range(1, len(word)))
+
+
+@cache
+def lyndon_bracket(word: str) -> Mapping[str, int]:
+    """Expand the Lyndon basis element of a Lyndon word in words (A < B).
+
+    The element is the standard bracketing. A word of length two or more is
+    split as ``uv``, with ``v`` its longest proper Lyndon suffix, and its
+    element is the commutator of the elements of ``u`` and ``v``.
+    """
+    if len(word) == 1:
+        return MappingProxyType({word: 1})
+    right = next(word[k:] for k in range(1, len(word)) if _is_lyndon(word[k:]))
+    left = word[: len(word) - len(right)]
+    expansion: dict[str, int] = {}
+    for u, cu in lyndon_bracket(left).items():
+        for v, cv in lyndon_bracket(right).items():
+            expansion[u + v] = expansion.get(u + v, 0) + cu * cv
+            expansion[v + u] = expansion.get(v + u, 0) - cu * cv
+    return MappingProxyType({key: value for key, value in expansion.items() if value})
+
+
+@cache
+def leading_lyndon_basis(order: int) -> tuple[tuple[tuple[int, int], ...], ...]:
+    """Relate the leading Lyndon word errors to the Lyndon basis coefficients.
+
+    Entry ``i`` lists the pairs ``(j, t)`` with ``j < i``, where ``t`` is the
+    coefficient of the ``i``-th word of ``leading_lyndon_words(order)`` in the
+    basis element of the ``j``-th. The error of word ``i`` is its basis
+    coefficient plus ``t`` times basis coefficient ``j``, summed over the
+    pairs, so the coefficients follow by forward substitution.
+    """
+    words = leading_lyndon_words(order)
+    return tuple(
+        tuple(
+            (j, lyndon_bracket(words[j])[word])
+            for j in range(i)
+            if word in lyndon_bracket(words[j])
+        )
+        for i, word in enumerate(words)
+    )
 
 
 def count_order_conditions(order: int) -> int:
